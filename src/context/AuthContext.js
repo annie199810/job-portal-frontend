@@ -2,13 +2,16 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
 
 const AuthContext = createContext();
-const API = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
+
+// ✅ Base API from .env
+const API = process.env.REACT_APP_API_URL;
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [token, setToken] = useState(localStorage.getItem('token'));
 
+  // ✅ Set token on load
   useEffect(() => {
     if (token) {
       axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
@@ -18,49 +21,77 @@ export const AuthProvider = ({ children }) => {
     }
   }, [token]);
 
+  // ✅ Get logged-in user
   const fetchMe = async () => {
     try {
       const { data } = await axios.get(`${API}/auth/me`);
       setUser(data);
-    } catch {
+    } catch (error) {
       logout();
     } finally {
       setLoading(false);
     }
   };
 
+  // ✅ Login
   const login = async (email, password) => {
-    const { data } = await axios.post(`${API}/auth/login`, { email, password });
+    const { data } = await axios.post(`${API}/auth/login`, {
+      email,
+      password,
+    });
+
     localStorage.setItem('token', data.token);
     axios.defaults.headers.common['Authorization'] = `Bearer ${data.token}`;
+
     setToken(data.token);
     setUser(data);
+
     return data;
   };
 
+  // ✅ Register
   const register = async (formData) => {
     const { data } = await axios.post(`${API}/auth/register`, formData);
+
     localStorage.setItem('token', data.token);
     axios.defaults.headers.common['Authorization'] = `Bearer ${data.token}`;
+
     setToken(data.token);
     setUser(data);
+
     return data;
   };
 
+  // ✅ Logout
   const logout = () => {
     localStorage.removeItem('token');
     delete axios.defaults.headers.common['Authorization'];
+
     setToken(null);
     setUser(null);
   };
 
-  const updateUser = (updatedUser) => setUser(prev => ({ ...prev, ...updatedUser }));
+  // ✅ Update user
+  const updateUser = (updatedUser) => {
+    setUser((prev) => ({ ...prev, ...updatedUser }));
+  };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, updateUser, API }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        login,
+        register,
+        logout,
+        updateUser,
+        API,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
 };
 
+// ✅ Custom hook
 export const useAuth = () => useContext(AuthContext);
