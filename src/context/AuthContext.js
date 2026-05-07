@@ -4,8 +4,7 @@ import axios from 'axios';
 const AuthContext = createContext();
 
 // ✅ Base API from .env
-const API = process.env.REACT_APP_API_URL;
-
+const API = "https://job-portal-backend-3vo4.onrender.com/api";
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
